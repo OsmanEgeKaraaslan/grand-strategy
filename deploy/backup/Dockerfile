@@ -2,7 +2,7 @@
 # version), GnuPG for encryption, rclone for the offsite copy, curl for the heartbeat.
 #
 #   docker build -t strategy-backup deploy/backup
-FROM postgres:17-alpine
+FROM postgres:19-alpine
 
 RUN apk add --no-cache gnupg rclone curl
 
