@@ -31,6 +31,19 @@ function securityHeaders(mode: string): Plugin {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   plugins: [react(), securityHeaders(mode)],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'supabase', test: /node_modules[\\/]@supabase[\\/]/ },
+            { name: 'three-core', test: /three[\\/]build[\\/]three\.core\.js$/ },
+            { name: 'three-renderer', test: /three[\\/]build[\\/]three\.module\.js$/ },
+          ],
+        },
+      },
+    },
+  },
   server: {
     // The backend's local CORS allow-list contains this origin (CORS_ALLOWED_ORIGINS).
     port: 5173,
@@ -38,6 +51,8 @@ export default defineConfig(({ mode }) => ({
   },
   test: {
     environment: 'jsdom',
+    // Each worker creates a DOM. Bound contention on machines with many logical cores.
+    maxWorkers: 3,
     setupFiles: ['./src/test/setup.ts'],
     css: false,
     // tests/ holds the Playwright end-to-end specs (`npx playwright test`), not Vitest suites.

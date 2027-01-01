@@ -56,6 +56,7 @@ export function parsePolygons(d: string): Polygon[] {
 /** Whether the browser can render the optional 3D map (WebGL). */
 export function webglAvailable(): boolean {
   try {
+    if (typeof WebGL2RenderingContext === 'undefined' && typeof WebGLRenderingContext === 'undefined') return false
     const canvas = document.createElement('canvas')
     return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'))
   }

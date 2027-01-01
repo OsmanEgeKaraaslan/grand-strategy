@@ -5,7 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { Session } from '@supabase/supabase-js'
 import { vi } from 'vitest'
-import { ApiProvider } from '../api/ApiContext'
+import { ApiProvider } from '../api/ApiProvider'
 import type { ApiClient } from '../api/client'
 import { AuthContext, type Auth } from '../auth/AuthContext'
 

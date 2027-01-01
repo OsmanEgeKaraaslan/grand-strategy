@@ -1,7 +1,8 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 import { describe, expect, it, vi } from 'vitest'
-import { AuthProvider, describeAuthError, useAuth, type Auth } from './AuthContext'
+import { AuthProvider } from './AuthProvider'
+import { describeAuthError, useAuth, type Auth } from './AuthContext'
 
 function fakeSupabase(storedSession: Session | null, signUpSession: Session | null = null) {
   return {

@@ -14,16 +14,17 @@ async function fillForm(
     confirm = password,
     consent = true,
   } = values
-  await userEvent.type(screen.getByLabelText('Display name'), name)
-  await userEvent.type(screen.getByLabelText('Email'), email)
-  await userEvent.type(screen.getByLabelText('Password'), password)
-  await userEvent.type(screen.getByLabelText('Confirm password'), confirm)
-  if (consent) await userEvent.click(screen.getByRole('checkbox', { name: /I accept the Terms of Service/ }))
-  await userEvent.click(screen.getByRole('button', { name: 'Register' }))
+  const user = userEvent.setup({ delay: null })
+  await user.type(screen.getByLabelText('Display name'), name)
+  await user.type(screen.getByLabelText('Email'), email)
+  await user.type(screen.getByLabelText('Password'), password)
+  await user.type(screen.getByLabelText('Confirm password'), confirm)
+  if (consent) await user.click(screen.getByRole('checkbox', { name: /I accept the Terms of Service/ }))
+  await user.click(screen.getByRole('button', { name: 'Register' }))
 }
 
 describe('RegisterPage', () => {
-  it('requires consent to the Terms of Service and links the legal drafts', async () => {
+  it('requires consent to the Terms of Service and links the legal documents', async () => {
     const auth = fakeAuth({ session: null })
     renderPage(<RegisterPage />, { route: '/register', path: '/register', auth })
 

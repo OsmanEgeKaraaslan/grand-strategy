@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
-import { ApiProvider } from './api/ApiContext'
+import { ApiProvider } from './api/ApiProvider'
 import { createApiClient } from './api/client'
 import { useAuth } from './auth/AuthContext'
 import type { AppConfig } from './config'
