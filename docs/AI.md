@@ -1,9 +1,9 @@
-# Computer opponents (Phase 11, ruleset v7)
+# Computer opponents (rulesets v7 and v8)
 
-Every nation of a v7 game that no human chose is played by the computer. Computers build, recruit,
+In v7 and v8, the computer plays every nation left unclaimed by humans. Computers build, recruit,
 research, move, fight, besiege, ally, call and answer calls to arms, negotiate peace and send gold —
 **through the same application services, rules and command pipeline as a human**, with no
-hidden bonus. All weights are PROVISIONAL and live in `rulesets/v7/ai.json`. Games of v1–v6 are
+hidden bonus. All weights are PROVISIONAL and live in the [v7](../backend/src/main/resources/rulesets/v7/ai.json) and [v8](../backend/src/main/resources/rulesets/v8/ai.json) configurations. Games of v1–v6 are
 unchanged: their game-controlled nations stay the passive placeholders of DIPLOMACY §11.
 
 The computer is conventional strategy-game AI: utility scoring, goal selection, graph search and
@@ -45,9 +45,9 @@ The planners in `ai.rules` are pure Java (no Spring, no database, no clock, no `
   1. observe — `AiObserver` reads the same views the nation's human would see (world snapshot,
      diplomacy, economy, military, sieges, research, the capital's institution and fortress options);
   2. plan — `AiBrain.planTurn`;
-  3. execute each action through the owning module's port, in its own transaction, together with
-     the turn's action counter; a battle (attack) or a war declaration is followed by a new
-     observation;
+  3. execute each action through the owning module's port, using a JDBC savepoint for the action and its counter.
+     The observations, actions and end of turn share [one transaction](ENGINE_DESIGN.md).
+     Observe again after an attack or a war declaration.
   4. a refused action (the server said no) is recorded and never planned again in that turn;
   5. stop at `maxActionsPerTurn` (40), `maxObservationsPerTurn` (6) or `maxFailuresPerTurn` (10),
      then end the turn with the normal end-turn command.
@@ -76,7 +76,7 @@ The planners in `ai.rules` are pure Java (no Spring, no database, no clock, no `
 
 - **Exactly once.** Action *n* of turn *t* uses the idempotency key derived from (game, *t*, *n*)
   and commits together with `ai_turn.actions = n + 1` (conditional on the old value). A crash
-  loses at most an uncommitted action; a restarted runner continues from the committed counter;
+  loses at most the uncommitted turn; a restarted runner continues from the committed counter;
   two runners cannot both issue action *n*. Ending the turn is the ordinary end-turn command with
   its expected turn number. Within one JVM a game is played by one thread at a time.
 - **Never stuck.** Every turn ends within its budget; unexpected errors are recorded
